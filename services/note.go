@@ -42,11 +42,11 @@ func DeleteNote(ID uint) error {
 	return err
 }
 
-func UpdateNote(ID uint,title,content string) error{
+func UpdateNote(ID uint, title, content string) error {
 	note := &models.Note{
-		Title: title,
+		Title:   title,
 		Content: content,
 	}
 
-	return db.DB.Where("id = ?",ID).Updates(note).Error
+	return db.DB.Where("id = ?", ID).Updates(note).Error
 }
