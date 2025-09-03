@@ -90,7 +90,7 @@ func deleteNote(context *gin.Context) {
 	}
 
 	if note.UserID != userID {
-		context.JSON(http.StatusUnauthorized, gin.H{"message": "Not yours to delete"})
+		context.JSON(http.StatusForbidden, gin.H{"message": "Not yours to delete"})
 		return
 	}
 
@@ -101,4 +101,56 @@ func deleteNote(context *gin.Context) {
 	}
 
 	context.JSON(http.StatusOK, gin.H{"message": "Note deleted successfully"})
+}
+
+func updateNote(context *gin.Context) {
+	// Parse note ID from URL
+	noteID, err := strconv.ParseUint(context.Param("id"), 10, 64)
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"message": "Invalid note ID"})
+		return
+	}
+
+	// Get logged-in user ID from context
+	userCtx, ok := context.Get("ID")
+	if !ok {
+		context.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
+		return
+	}
+
+	userID, ok := userCtx.(uint)
+	if !ok {
+		context.JSON(http.StatusUnauthorized, gin.H{"message": "Invalid user ID type"})
+		return
+	}
+
+	// Fetch the note by ID
+	note, err := services.GetNoteById(uint(noteID))
+	if err != nil {
+		context.JSON(http.StatusNotFound, gin.H{"message": "Note not found"})
+		return
+	}
+
+	// Check ownership
+	if note.UserID != userID {
+		context.JSON(http.StatusForbidden, gin.H{"message": "You are not allowed to update this note"})
+		return
+	}
+
+	// Bind request JSON
+	var updateNote models.Note
+	err = context.ShouldBindJSON(&updateNote)
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"message": "Invalid input data"})
+		return
+	}
+
+	// Update note
+	err = services.UpdateNote(uint(noteID), updateNote.Title, updateNote.Content)
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update note"})
+		return
+	}
+
+	context.JSON(http.StatusOK, gin.H{"message": "Note updated successfully"})
 }

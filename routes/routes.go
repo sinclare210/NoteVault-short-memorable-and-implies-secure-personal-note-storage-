@@ -14,5 +14,6 @@ func RegisterRoutes(server *gin.Engine) {
 	authenticated.POST("/note", createNote)
 	authenticated.GET("/note", getNote)
 	authenticated.DELETE("/note/:id", deleteNote)
+	authenticated.PUT("/note/:id", updateNote)
 
 }

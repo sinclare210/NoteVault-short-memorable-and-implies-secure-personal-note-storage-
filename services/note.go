@@ -41,3 +41,12 @@ func DeleteNote(ID uint) error {
 	err := db.DB.Delete(&note, ID).Error
 	return err
 }
+
+func UpdateNote(ID uint,title,content string) error{
+	note := &models.Note{
+		Title: title,
+		Content: content,
+	}
+
+	return db.DB.Where("id = ?",ID).Updates(note).Error
+}
