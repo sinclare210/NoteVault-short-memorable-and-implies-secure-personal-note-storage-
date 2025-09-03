@@ -12,34 +12,40 @@ import (
 func createNote(context *gin.Context) {
 	var note models.Note
 
-	err := context.ShouldBindJSON(&note)
-
-	if err != nil {
-		context.JSON(http.StatusBadRequest, gin.H{"message": "Invalid Inputs"})
+	
+	if err := context.ShouldBindJSON(&note); err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"error": "Invalid input data"})
 		return
 	}
 
-	User_ID, ok := context.Get("ID")
+	
+	userIDVal, ok := context.Get("ID")
 	if !ok {
-		context.JSON(http.StatusUnauthorized, gin.H{"message": "Not a User"})
+		context.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
 		return
 	}
 
-	user_Id, ok := User_ID.(uint)
-	note.UserID = user_Id
+	userID, ok := userIDVal.(uint)
 	if !ok {
-		context.JSON(http.StatusUnauthorized, gin.H{"message": "Not a User"})
+		context.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user ID type"})
 		return
 	}
 
-	err = services.CreateNote(note.Title, note.Content, note.UserID)
-	if err != nil {
-		context.JSON(http.StatusInternalServerError, gin.H{"message": "Invalid Inputs"})
+	
+	note.UserID = userID
+
+	if err := services.CreateNote(note.Title, note.Content, note.UserID); err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create note"})
 		return
 	}
-	context.JSON(http.StatusCreated, gin.H{"message": "Note Created Successfully!", "note": note})
 
+	
+	context.JSON(http.StatusCreated, gin.H{
+		"message": "Note created successfully",
+		"note":    note,
+	})
 }
+
 
 func getNote(context *gin.Context) {
 
@@ -104,14 +110,14 @@ func deleteNote(context *gin.Context) {
 }
 
 func updateNote(context *gin.Context) {
-	// Parse note ID from URL
+	
 	noteID, err := strconv.ParseUint(context.Param("id"), 10, 64)
 	if err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"message": "Invalid note ID"})
 		return
 	}
 
-	// Get logged-in user ID from context
+
 	userCtx, ok := context.Get("ID")
 	if !ok {
 		context.JSON(http.StatusUnauthorized, gin.H{"message": "User not authenticated"})
@@ -124,20 +130,20 @@ func updateNote(context *gin.Context) {
 		return
 	}
 
-	// Fetch the note by ID
+
 	note, err := services.GetNoteById(uint(noteID))
 	if err != nil {
 		context.JSON(http.StatusNotFound, gin.H{"message": "Note not found"})
 		return
 	}
 
-	// Check ownership
+	
 	if note.UserID != userID {
 		context.JSON(http.StatusForbidden, gin.H{"message": "You are not allowed to update this note"})
 		return
 	}
 
-	// Bind request JSON
+	
 	var updateNote models.Note
 	err = context.ShouldBindJSON(&updateNote)
 	if err != nil {
@@ -145,12 +151,11 @@ func updateNote(context *gin.Context) {
 		return
 	}
 
-	// Update note
+	
 	err = services.UpdateNote(uint(noteID), updateNote.Title, updateNote.Content)
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to update note"})
 		return
 	}
-
 	context.JSON(http.StatusOK, gin.H{"message": "Note updated successfully"})
 }
