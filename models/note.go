@@ -1,8 +1,8 @@
 package models
 
 type Note struct {
-	ID      uint `gorm:"primaryKey"`
-	Title   string
-	Content string
+	ID      uint   `gorm:"primaryKey"`
+	Title   string `binding:"required"`
+	Content string `binding:"required"`
 	UserID  uint
 }

@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/sinclare210/NoteVault-short-memorable-and-implies-secure-personal-note-storage/db"
 	"github.com/sinclare210/NoteVault-short-memorable-and-implies-secure-personal-note-storage/models"
@@ -37,6 +38,8 @@ func LoginUser(email, password string) (string, error) {
 	if err != nil {
 		return "", errors.New("invalid details")
 	}
+
+	fmt.Printf("User ID: %v (Type: %T)\n", user.ID, user.ID)
 
 	token, err := utils.GenerateToken(user.Email, user.ID)
 	if err != nil {

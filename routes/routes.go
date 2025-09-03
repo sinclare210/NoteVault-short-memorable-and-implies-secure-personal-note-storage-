@@ -11,5 +11,7 @@ func RegisterRoutes(server *gin.Engine) {
 
 	authenticated := server.Group("/")
 	authenticated.Use(auth.Authenticated)
+	authenticated.POST("/note", createNote)
+	authenticated.GET("/user", getNote)
 
 }
