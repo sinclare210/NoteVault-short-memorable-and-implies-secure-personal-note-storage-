@@ -23,8 +23,21 @@ func CreateNote(Title string, Content string, UserID uint) error {
 }
 
 func GetNote(UserID uint) ([]models.Note, error) {
-	var note []models.Note
-	err := db.DB.Where("user_id = ?", UserID).Find(&note).Error
-	return note, err
+	var notes []models.Note
+	err := db.DB.Where("user_id = ?", UserID).Find(&notes).Error
+	return notes, err
 
+}
+
+func GetNoteById(ID uint) (models.Note, error) {
+	var note models.Note
+	err := db.DB.Where("id = ?", ID).First(&note).Error
+	return note, err
+}
+
+func DeleteNote(ID uint) error {
+	var note models.Note
+
+	err := db.DB.Delete(&note, ID).Error
+	return err
 }

@@ -2,6 +2,7 @@ package routes
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sinclare210/NoteVault-short-memorable-and-implies-secure-personal-note-storage/models"
@@ -60,4 +61,44 @@ func getNote(context *gin.Context) {
 		return
 	}
 	context.JSON(http.StatusOK, gin.H{"message": "Notes", "note": notes})
+}
+
+func deleteNote(context *gin.Context) {
+
+	noteID, err := strconv.ParseUint(context.Param("id"), 10, 64)
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"message": "Invalid note ID"})
+		return
+	}
+
+	userCtx, ok := context.Get("ID")
+	if !ok {
+		context.JSON(http.StatusUnauthorized, gin.H{"message": "Not a User"})
+		return
+	}
+
+	userID, ok := userCtx.(uint)
+	if !ok {
+		context.JSON(http.StatusUnauthorized, gin.H{"message": "Invalid user ID type"})
+		return
+	}
+
+	note, err := services.GetNoteById(uint(noteID))
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"message": "Note not found"})
+		return
+	}
+
+	if note.UserID != userID {
+		context.JSON(http.StatusUnauthorized, gin.H{"message": "Not yours to delete"})
+		return
+	}
+
+	err = services.DeleteNote(uint(noteID))
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"message": "Could not delete note"})
+		return
+	}
+
+	context.JSON(http.StatusOK, gin.H{"message": "Note deleted successfully"})
 }
