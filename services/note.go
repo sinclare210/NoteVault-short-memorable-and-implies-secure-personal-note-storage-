@@ -21,3 +21,10 @@ func CreateNote(Title string, Content string, UserID uint) error {
 	return nil
 
 }
+
+func GetNote(UserID uint) ([]models.Note, error) {
+	var note []models.Note
+	err := db.DB.Where("user_id = ?", UserID).Find(&note).Error
+	return note, err
+
+}

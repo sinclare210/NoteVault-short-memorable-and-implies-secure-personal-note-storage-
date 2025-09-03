@@ -41,7 +41,3 @@ func login(context *gin.Context) {
 	}
 	context.JSON(http.StatusCreated, gin.H{"message": "login seuccessful!", "token": token})
 }
-
-func getNote(context *gin.Context) {
-
-}
